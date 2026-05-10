@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBT OSN Kabupaten IPA SD</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; min-height: 100vh; color: #1a1a1a; }
+
+#app { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+.header-bar {
+  background: linear-gradient(135deg, #1a56a6 0%, #0f3d7a 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(26,86,166,0.3);
+}
+.header-bar h1 { font-size: 18px; font-weight: 600; }
+.header-bar p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* LOGIN */
+.login-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 480px;
+  margin: 0 auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.login-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 0.4rem; color: #1a1a1a; }
+.login-card .subtitle { font-size: 14px; color: #64748b; margin-bottom: 1.5rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 14px; font-weight: 500; color: #475569; margin-bottom: 6px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 15px; background: white; color: #1a1a1a;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: #1a56a6;
+  box-shadow: 0 0 0 3px rgba(26,86,166,0.15);
+}
+.btn-primary {
+  width: 100%; padding: 12px;
+  background: #1a56a6; color: white;
+  border: none; border-radius: 8px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  margin-top: 0.5rem; transition: background 0.2s;
+}
+.btn-primary:hover { background: #0f3d7a; }
+.info-box {
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  border-radius: 8px; padding: 1rem;
+  margin-top: 1rem; font-size: 13px; color: #1e40af;
+}
+.info-box strong { display: block; margin-bottom: 6px; }
+.info-box li { margin-left: 1.2rem; margin-top: 4px; line-height: 1.5; }
+
+/* EXAM */
+.exam-layout {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 1rem;
+  align-items: start;
+}
+.question-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.sidebar { position: sticky; top: 16px; }
+
+.timer-box {
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 12px; padding: 1rem; text-align: center;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.timer-label { font-size: 12px; color: #64748b; margin-bottom: 4px; }
+.timer-value { font-size: 30px; font-weight: 600; color: #1a56a6; font-variant-numeric: tabular-nums; }
+.timer-value.warning { color: #dc2626; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.progress-box {
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 12px; padding: 1rem; margin-bottom: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.progress-label { font-size: 12px; color: #64748b; margin-bottom: 8px; font-weight: 500; }
+.progress-bar-wrap { background: #e2e8f0; border-radius: 4px; height: 8px; overflow: hidden; }
+.progress-bar { height: 8px; background: #1a56a6; border-radius: 4px; transition: width 0.3s; }
+.progress-num { font-size: 13px; font-weight: 500; margin-top: 6px; color: #1a1a1a; }
+
+.nav-grid {
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 12px; padding: 1rem; margin-bottom: 0.75rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.nav-grid-label { font-size: 12px; color: #64748b; margin-bottom: 8px; font-weight: 500; }
+.legend { display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #64748b; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+.legend-dot.ans { background: #1a56a6; }
+.legend-dot.unans { border: 1px solid #cbd5e1; background: white; }
+
+.nav-btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.nav-btn {
+  aspect-ratio: 1; border: 1px solid #cbd5e1; border-radius: 4px;
+  font-size: 10px; cursor: pointer; background: white; color: #64748b;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.nav-btn:hover { border-color: #1a56a6; color: #1a56a6; }
+.nav-btn.answered { background: #1a56a6; color: white; border-color: #1a56a6; }
+.nav-btn.current { border: 2px solid #1a56a6; color: #1a56a6; font-weight: 600; }
+.nav-btn.current.answered { background: #0f3d7a; color: white; border-color: #0f3d7a; }
+
+.btn-submit-main {
+  width: 100%; padding: 12px;
+  background: #059669; color: white;
+  border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-submit-main:hover { background: #047857; }
+
+/* QUESTION */
+.q-header { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+.q-badge {
+  background: #1a56a6; color: white;
+  padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;
+}
+.q-stimulus {
+  background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 8px; padding: 1rem; margin-bottom: 1rem;
+  font-size: 14px; line-height: 1.7; color: #475569;
+  border-left: 3px solid #1a56a6;
+}
+.q-text { font-size: 15px; line-height: 1.7; color: #1a1a1a; margin-bottom: 1rem; font-weight: 500; }
+
+.img-container { text-align: center; margin: 1rem 0; }
+.img-emoji { font-size: 48px; margin-bottom: 8px; }
+.img-caption {
+  font-size: 13px; color: #475569; padding: 10px 12px;
+  background: #f8fafc; border-radius: 8px; font-style: italic;
+  border: 1px dashed #cbd5e1;
+}
+
+.table-container { margin: 1rem 0; overflow-x: auto; }
+.table-container table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table-container th { background: #1a56a6; color: white; padding: 9px 12px; text-align: left; }
+.table-container td { border: 1px solid #e2e8f0; padding: 8px 12px; color: #1a1a1a; }
+.table-container tr:nth-child(even) td { background: #f8fafc; }
+
+.options-list { list-style: none; }
+.option-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; margin-bottom: 8px;
+  border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.option-item:hover { border-color: #1a56a6; background: #eff6ff; }
+.option-item.selected { border-color: #1a56a6; background: #dbeafe; }
+.option-letter {
+  width: 30px; height: 30px; min-width: 30px;
+  border-radius: 50%; border: 1.5px solid #cbd5e1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #64748b; flex-shrink: 0;
+}
+.option-item.selected .option-letter { background: #1a56a6; color: white; border-color: #1a56a6; }
+.option-text { font-size: 14px; line-height: 1.6; color: #1a1a1a; padding-top: 4px; }
+
+.q-nav-btns { display: flex; gap: 8px; margin-top: 1.5rem; justify-content: space-between; }
+.btn-nav {
+  padding: 10px 20px; border-radius: 8px; font-size: 14px; cursor: pointer;
+  border: 1px solid #cbd5e1; background: white; color: #1a1a1a;
+  transition: background 0.15s;
+}
+.btn-nav:hover { background: #f1f5f9; }
+.btn-nav-finish {
+  padding: 10px 24px; background: #059669; color: white;
+  border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.btn-nav-finish:hover { background: #047857; }
+
+/* RESULT */
+.result-card {
+  background: white; border: 1px solid #e2e8f0;
+  border-radius: 12px; padding: 2rem;
+  max-width: 680px; margin: 0 auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.score-circle {
+  width: 150px; height: 150px; border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 700; color: white;
+}
+.score-circle span { font-size: 14px; font-weight: 400; opacity: 0.9; margin-top: -4px; }
+.score-excellent { background: linear-gradient(135deg, #059669, #047857); }
+.score-good { background: linear-gradient(135deg, #1a56a6, #0f3d7a); }
+.score-average { background: linear-gradient(135deg, #d97706, #b45309); }
+.score-below { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+
+.result-header { text-align: center; margin-bottom: 1.5rem; }
+.result-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.result-header .student-name { font-size: 15px; color: #64748b; }
+.timeout-note { color: #dc2626; font-size: 13px; margin-top: 6px; }
+
+.result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.stat-item { text-align: center; padding: 1rem; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+.stat-num { font-size: 26px; font-weight: 700; }
+.stat-label { font-size: 12px; color: #64748b; margin-top: 2px; }
+.stat-correct .stat-num { color: #059669; }
+.stat-wrong .stat-num { color: #dc2626; }
+.stat-empty .stat-num { color: #d97706; }
+
+.time-used { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 1rem; }
+
+.feedback-box {
+  border-radius: 8px; padding: 1rem 1.25rem;
+  margin-bottom: 1rem; font-size: 14px; line-height: 1.7;
+}
+.fb-excellent { background: #d1fae5; border-left: 4px solid #059669; color: #064e3b; }
+.fb-good { background: #dbeafe; border-left: 4px solid #1a56a6; color: #1e3a8a; }
+.fb-average { background: #fef3c7; border-left: 4px solid #d97706; color: #78350f; }
+.fb-below { background: #fee2e2; border-left: 4px solid #dc2626; color: #7f1d1d; }
+
+.review-toggle-btn {
+  width: 100%; padding: 11px; background: #f1f5f9;
+  border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 14px; cursor: pointer; margin-bottom: 1rem;
+  color: #1a1a1a; font-weight: 500; transition: background 0.15s;
+}
+.review-toggle-btn:hover { background: #e2e8f0; }
+
+.review-list { max-height: 500px; overflow-y: auto; padding-right: 4px; }
+.review-item {
+  padding: 12px 14px; border-radius: 8px;
+  margin-bottom: 8px; font-size: 13px;
+  border: 1px solid #e2e8f0; background: #fafafa;
+}
+.review-item.correct { border-left: 4px solid #059669; }
+.review-item.wrong { border-left: 4px solid #dc2626; }
+.review-item.empty { border-left: 4px solid #d97706; }
+.review-item .r-q { font-weight: 600; margin-bottom: 5px; color: #1a1a1a; }
+.review-item .r-ans { color: #64748b; margin-top: 3px; }
+.r-correct-text { color: #059669; font-weight: 600; }
+.r-wrong-text { color: #dc2626; font-weight: 600; }
+.r-status { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 9999;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: white; border-radius: 12px; padding: 2rem;
+  max-width: 380px; width: 90%; text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.modal-box h3 { font-size: 18px; font-weight: 700; margin-bottom: 0.75rem; }
+.modal-box p { font-size: 14px; color: #64748b; margin-bottom: 1.5rem; line-height: 1.6; }
+.modal-btns { display: flex; gap: 10px; justify-content: center; }
+.btn-modal-cancel {
+  padding: 10px 22px; border: 1px solid #cbd5e1; border-radius: 8px;
+  background: white; cursor: pointer; font-size: 14px; color: #1a1a1a;
+}
+.btn-modal-cancel:hover { background: #f1f5f9; }
+.btn-modal-confirm {
+  padding: 10px 22px; background: #059669; color: white;
+  border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600;
+}
+.btn-modal-confirm:hover { background: #047857; }
+
+@media (max-width: 640px) {
+  .exam-layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .result-stats { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div class="header-bar">
+    <div>
+      <h1>🏆 Soal OSN Kabupaten IPA SD</h1>
+      <p>Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi — Pusat Prestasi Nasional</p>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="screen-login" class="screen active">
+    <div class="login-card">
+      <h2>Selamat Datang</h2>
+      <p class="subtitle">Masukkan data diri sebelum mengerjakan soal CBT OSN IPA</p>
+      <div class="form-group">
+        <label for="inp-name">Nama Lengkap</label>
+        <input type="text" id="inp-name" placeholder="Masukkan nama lengkap..." />
+      </div>
+      <div class="form-group">
+        <label for="inp-class">Kelas</label>
+        <select id="inp-class">
+          <option value="">-- Pilih Kelas --</option>
+          <option value="1">Kelas 1</option>
+          <option value="2">Kelas 2</option>
+          <option value="3">Kelas 3</option>
+          <option value="4">Kelas 4</option>
+          <option value="5">Kelas 5</option>
+          <option value="6">Kelas 6</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="btn-start">▶ Mulai Ujian</button>
+      <div class="info-box">
+        <strong>📋 Petunjuk Ujian:</strong>
+        <ul>
+          <li>Jumlah soal: 60 soal pilihan ganda</li>
+          <li>Waktu pengerjaan: 90 menit</li>
+          <li>Setiap jawaban benar bernilai 1 poin</li>
+          <li>Tidak ada pengurangan nilai untuk jawaban salah</li>
+          <li>Klik nomor soal di panel kanan untuk navigasi cepat</li>
+          <li>Jawaban dapat diubah selama ujian berlangsung</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="screen-exam" class="screen">
+    <div class="exam-layout">
+      <div class="question-panel" id="question-panel"></div>
+      <div class="sidebar">
+        <div class="timer-box">
+          <div class="timer-label">⏱ Sisa Waktu</div>
+          <div class="timer-value" id="timer-display">90:00</div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-label">📊 Progress Pengerjaan</div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+          <div class="progress-num" id="progress-num">0 / 60 terjawab</div>
+        </div>
+        <div class="nav-grid">
+          <div class="nav-grid-label">🗺 Navigasi Soal</div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot ans"></div> Dijawab</div>
+            <div class="legend-item"><div class="legend-dot unans"></div> Belum dijawab</div>
+          </div>
+          <div class="nav-btns" id="nav-btns"></div>
+        </div>
+        <button class="btn-submit-main" id="btn-submit-exam">✓ Selesai &amp; Kumpulkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result" class="screen">
+    <div class="result-card">
+      <div id="result-content"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-submit">
+  <div class="modal-box">
+    <h3>📤 Kumpulkan Jawaban?</h3>
+    <p id="modal-msg">Apakah kamu yakin ingin mengumpulkan jawaban?</p>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" id="modal-cancel">← Kembali</button>
+      <button class="btn-modal-confirm" id="modal-confirm">Ya, Kumpulkan ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    text: "Gunadi mengamati adanya perbedaan warna bunga pada tumbuhan asoka, padahal bunga tersebut tumbuh dari suatu pohon yang sama. Hal yang dilakukan Gunadi tersebut merupakan bagian dari proses ....",
+    options: ["Pengumpulan data","Penyusunan hipotesis","Observasi permasalahan","Pengambilan kesimpulan"],
+    answer: 2
+  },
+  {
+    id: 2,
+    stimulus: "Sebuah tim ilmuwan sedang meneliti bagaimana perubahan iklim memengaruhi distribusi mikroorganisme di ekosistem laut dalam. Mereka ingin memahami bagaimana kenaikan suhu laut berdampak pada komunitas mikroba yang hidup di berbagai kedalaman. Mereka mengumpulkan sampel air dari beberapa lokasi dengan perbedaan suhu yang signifikan dan menggunakan analisis DNA untuk mengidentifikasi mikroorganisme yang ada.\n\nNamun, mereka menghadapi tantangan besar dalam memastikan bahwa sampel yang diambil tetap mewakili kondisi alami ekosistem laut dalam. Faktor seperti tekanan air, kadar oksigen, dan waktu transportasi sampel ke laboratorium dapat memengaruhi hasil analisis. Oleh karena itu, mereka harus merancang ulang prosedur yang cermat untuk menghindari perubahan pada komunitas mikroorganisme akibat manipulasi sampel.",
+    text: "Langkah apakah yang tepat dalam penerapan metode ilmiah untuk memastikan bahwa hasil penelitian tersebut akurat dan valid?",
+    options: [
+      "Mengumpulkan lebih banyak sampel dari permukaan laut karena mikroorganisme di sana lebih mudah dianalisis dan dapat mewakili ekosistem laut dalam secara keseluruhan.",
+      "Membiarkan sampel air laut berada di suhu ruangan selama beberapa jam sebelum dianalisis agar mikroorganisme dapat beradaptasi dan berkembang lebih baik dalam kondisi laboratorium.",
+      "Menyesuaikan kondisi laboratorium agar sesuai dengan lingkungan laut dalam, termasuk suhu dan tekanan air, untuk menjaga karakteristik asli mikroorganisme dalam sampel.",
+      "Menambahkan nutrisi buatan ke dalam sampel sebelum analisis untuk meningkatkan pertumbuhan mikroorganisme dan membuat hasil penelitian lebih jelas."
+    ],
+    answer: 2
+  },
+  {
+    id: 3,
+    text: "Hewan pada gambar (lobster/udang laut) berkerabat dekat dengan hewan di bawah ini, KECUALI ....",
+    hasImage: true,
+    imageEmoji: "🦞",
+    imageLabel: "Gambar: Lobster / Udang Laut (Arthropoda — hewan berbuku-buku dengan cangkang keras, antena panjang, dan banyak kaki)",
+    options: ["Belalang","Kepiting","Kutu","Kerang"],
+    answer: 3
+  },
+  {
+    id: 4,
+    text: "Bagian tumbuhan yang ditunjukkan pada gambar (runjung/strobilus) dimiliki oleh kelompok tumbuhan ....",
+    hasImage: true,
+    imageEmoji: "🌲",
+    imageLabel: "Gambar: Empat runjung/strobilus (cone) dari berbagai tumbuhan biji terbuka — organ reproduksi khas Gymnospermae seperti pinus, cemara",
+    options: ["Angiospermae","Bryophyta","Pteridophyta","Gymnospermae"],
+    answer: 3
+  },
+  {
+    id: 5,
+    text: "Tumbuhan langka tersebut memiliki ukuran bunga yang besar dan berbau busuk. Bunga tersebut tidak memiliki daun, batang sejati, dan akar, serta hidup menumpang pada tumbuhan inangnya. Berdasarkan ciri-ciri tersebut, klasifikasi yang paling tepat untuk bunga tersebut adalah ....",
+    hasImage: true,
+    imageEmoji: "🌺",
+    imageLabel: "Gambar: Rafflesia arnoldii — bunga parasit terbesar di dunia, berwarna merah-oranye berbintik, tanpa daun/batang/akar sejati",
+    options: [
+      "Kingdom Plantae, karena merupakan tumbuhan berbunga dan melakukan fotosintesis",
+      "Kingdom Fungi, karena hidup sebagai pengurai dan tidak berfotosintesis",
+      "Kingdom Protista, karena bersifat autotrof dan heterotrof",
+      "Kingdom Plantae, namun termasuk parasit karena bergantung pada inang untuk bertahan hidup"
+    ],
+    answer: 3
+  },
+  {
+    id: 6,
+    stimulus: "Suatu tim peneliti menemukan makhluk hidup mikroskopis di perairan rawa gambut Kalimantan. Makhluk tersebut memiliki ciri-ciri sebagai berikut:\n1. Satu sel\n2. Hidup bebas\n3. Memiliki inti sel\n4. Dapat melakukan fotosintesis atau menangkap mangsa kecil dengan pseudopodia (kaki semu).",
+    text: "Makhluk tersebut paling tepat diklasifikasikan ke dalam Kingdom ....",
+    options: [
+      "Plantae, karena mampu melakukan fotosintesis",
+      "Protista, karena bersel satu, memiliki inti sel, dan bersifat autotrof serta heterotrof",
+      "Monera, karena bersifat mikroskopis dan hidup bebas",
+      "Animalia, karena menangkap dan memangsa organisme lain"
+    ],
+    answer: 1
+  },
+  {
+    id: 7,
+    stimulus: "Firdaus mengamati berbagai jenis jamur di lingkungan sekolah. Firdaus menemukan jamur yang hidup menempel pada roti dan jamur lain yang tumbuh pada pohon lapuk. Jamur-jamur tersebut tidak memiliki klorofil dan memperoleh makanan dari bahan organik di sekitarnya.",
+    text: "Dari hasil pengamatan tersebut, siswa menyimpulkan bahwa jamur termasuk makhluk hidup ....",
+    options: [
+      "Autotrof karena bisa menghasilkan makanannya sendiri",
+      "Heterotrof karena mengambil makanan dari organisme lain",
+      "Insektivora karena memangsa serangga kecil",
+      "Fotosintetik karena tumbuh di tempat terang"
+    ],
+    answer: 1
+  },
+  {
+    id: 8,
+    text: "Berdasarkan karakteristik yang dimiliki dan prinsip dalam pengelompokan makhluk hidup, manakah pengelompokan yang paling sesuai?",
+    hasTable: true,
+    tableData: {
+      headers: ["Organisme","Tulang Belakang","Kaki","Rambut"],
+      rows: [
+        ["Cacing Tanah","Tidak Ada","Tidak Ada","Tidak Ada"],
+        ["Salmon","Ada","Tidak Ada","Tidak Ada"],
+        ["Kadal","Ada","Ada","Tidak Ada"],
+        ["Kucing","Ada","Ada","Ada"]
+      ]
+    },
+    options: [
+      "Cacing tanah dan salmon masuk dalam satu kelompok karena keduanya tidak memiliki kaki.",
+      "Kadal dan kucing masuk dalam satu kelompok karena memiliki lebih banyak karakteristik yang sama.",
+      "Salmon dan kucing masuk dalam satu kelompok karena sama-sama memiliki tulang belakang.",
+      "Semua organisme dalam tabel termasuk dalam kelompok yang sama karena memiliki setidaknya satu kesamaan."
+    ],
+    answer: 1
+  },
+  {
+    id: 9,
+    stimulus: "Ridwan mengamati dua preparat mikroskopis dengan hasil sebagai berikut:\n• Preparat A: sel berbentuk panjang dan ramping, tampak memiliki banyak inti di tepi.\n• Preparat B: sel berbentuk bulat, hanya satu inti, dan tidak dapat berkontraksi.",
+    text: "Berdasarkan hasil tersebut, fungsi sel pada preparat A dan B adalah ....",
+    options: [
+      "Preparat A: menyimpan lemak, Preparat B: mengangkut oksigen",
+      "Preparat A: melindungi jaringan, Preparat B: menyerap zat makanan",
+      "Preparat A: kontraksi otot, Preparat B: menyusun jaringan epitel",
+      "Preparat A: menyusun tulang, Preparat B: menyimpan air"
+    ],
+    answer: 2
+  },
+  {
+    id: 10,
+    text: "Tumbuhan talas memiliki lapisan lilin pada bagian daunnya yang bertujuan untuk ....",
+    options: ["Mengurangi transpirasi","Mengurangi gutasi","Meningkatkan transpirasi","Mengurangi gutasi"],
+    answer: 0
+  },
+  {
+    id: 11,
+    text: "Batang tumbuhan dikotil akan memulai pertumbuhan sekunder dan membesar pada bagian nomor ....",
+    hasImage: true,
+    imageEmoji: "🔬",
+    imageLabel: "Gambar: Penampang melintang batang dikotil. No.1 = Kambium (tempat pertumbuhan sekunder), No.2 = Xilem, No.3 = Floem, No.4 = Epidermis",
+    note: "Keterangan: No.1 = Kambium | No.2 = Xilem | No.3 = Floem | No.4 = Epidermis",
+    options: ["1","2","3","4"],
+    answer: 0
+  },
+  {
+    id: 12,
+    text: "Pembuluh darah berikut membawa darah yang banyak mengandung karbon dioksida, KECUALI ....",
+    options: ["Vena kava superior","Vena kava inferior","Vena pulmonalis","Arteri pulmonalis"],
+    answer: 2
+  },
+  {
+    id: 13,
+    stimulus: "Mulyani menutup sebagian daun tumbuhan dengan aluminium foil, lalu meletakkannya di bawah sinar matahari selama 6 jam. Setelah itu, dilakukan uji yodium pada seluruh daun. Hasil dari uji yodium tersebut didapatkan bahwa bagian yang tertutup foil tidak berubah warna, sedangkan bagian yang terbuka berubah menjadi biru kehitaman.",
+    text: "Kesimpulan yang tepat dari percobaan tersebut adalah ....",
+    options: [
+      "Cahaya tidak memengaruhi pembentukan glukosa",
+      "Fotosintesis terjadi di semua bagian daun",
+      "Cahaya diperlukan untuk menghasilkan pati dalam fotosintesis",
+      "Aluminium foil mempercepat fotosintesis"
+    ],
+    answer: 2
+  },
+  {
+    id: 14,
+    text: "Bagian jantung yang memiliki struktur lapisan otot yang paling tebal adalah ....",
+    options: ["Atrium kanan","Ventrikel kanan","Atrium kiri","Ventrikel kiri"],
+    answer: 3
+  },
+  {
+    id: 15,
+    text: "Pernyataan tentang kondisi yang paling tepat berkaitan dengan pola pada grafik (Garis A paling tinggi laju transpirasinya, B tengah, C paling rendah — semua meningkat seiring waktu) adalah ....",
+    hasImage: true,
+    imageEmoji: "📈",
+    imageLabel: "Gambar: Grafik Transpirasi vs Waktu. Garis A = transpirasi tertinggi, Garis B = sedang, Garis C = terendah. Semua naik seiring bertambahnya waktu.",
+    options: [
+      "Paparan cahaya hijau meningkatkan transpirasi, menghasilkan pola seperti pada Garis A",
+      "Pelapisan daun dengan kuteks bening menghambat transpirasi, sesuai dengan pola pada Garis C",
+      "Menutup tanaman dengan kantong plastik mempercepat transpirasi, menjelaskan pola pada Garis A",
+      "Penggunaan kipas mengurangi transpirasi, menghasilkan pola seperti pada Garis C"
+    ],
+    answer: 1
+  },
+  {
+    id: 16,
+    text: "Beberapa tumbuhan memiliki tipe biji ringan dan bersayap, ada pula yang berdaging, dan ada pula yang mampu bertahan di air. Pernyataan yang paling tepat terkait hal tersebut adalah ....",
+    options: [
+      "Biji ringan dan bersayap lebih mudah tersebar di air",
+      "Biji berdaging lebih sering terbawa manusia",
+      "Secara alami semua biji berpindah tanpa bantuan apa pun",
+      "Biji yang bertahan di air lebih sering berpindah melalui aliran/arus"
+    ],
+    answer: 3
+  },
+  {
+    id: 17,
+    text: "Pembuatan jalur ekologi di bagian bawah jalan tol, berfungsi untuk memudahkan migrasi hewan berikut, KECUALI ....",
+    options: ["Kadal","Kera","Gajah","Ayam hutan"],
+    answer: 1
+  },
+  {
+    id: 18,
+    text: "Kebakaran hutan akan berperan besar dalam menyumbangkan molekul ... ke atmosfer.",
+    options: ["Nitrogen","Sulfur","Karbon","Hidrogen"],
+    answer: 2
+  },
+  {
+    id: 19,
+    stimulus: "Sebuah danau memiliki populasi ikan nila, ganggang hijau, plankton, dan burung bangau. Ikan memakan plankton, sedangkan burung bangau memakan ikan.",
+    text: "Jika populasi plankton menurun drastis akibat pencemaran air, dampak pertama yang paling mungkin terjadi adalah ....",
+    options: [
+      "Burung bangau bertambah banyak",
+      "Populasi ganggang meningkat pesat",
+      "Populasi ikan nila menurun",
+      "Air menjadi lebih jernih"
+    ],
+    answer: 2
+  },
+  {
+    id: 20,
+    stimulus: "Perhatikan gambar rantai makanan berikut: Tanaman → Belalang → Tikus → Ular → Elang. Terdapat juga Jamur sebagai pengurai.",
+    text: "Jika populasi konsumen tingkat 2 (tikus) menurun drastis, maka kemungkinan besar yang akan terjadi adalah ....",
+    options: [
+      "Populasi ular bertambah karena lebih banyak makanan",
+      "Populasi elang menurun karena kekurangan makanan",
+      "Populasi belalang menurun karena lebih banyak pemangsa",
+      "Tanaman menjadi langka karena elang memakannya"
+    ],
+    answer: 1
+  },
+  {
+    id: 21,
+    text: "In a forest ecosystem, starlings often perch on the backs of buffaloes and eat the ticks on their bodies. The relationship between the starling and the buffalo is an example of which type of interaction?",
+    options: ["Competition","Parasitism","Mutualism","Predation"],
+    answer: 2
+  },
+  {
+    id: 22,
+    text: "Seekor unta dapat bertahan hidup di gurun karena memiliki punuk yang berisi lemak. Fungsi punuk tersebut adalah ....",
+    options: [
+      "Menyimpan air agar unta tidak haus",
+      "Menyimpan energi cadangan",
+      "Menghasilkan panas agar tubuh tetap hangat",
+      "Menyerap oksigen dari udara panas"
+    ],
+    answer: 1
+  },
+  {
+    id: 23,
+    text: "Hipotesis yang paling mungkin menjelaskan mengapa keanekaragaman spesies lebih tinggi di daerah tropis dibandingkan dengan daerah beriklim sedang adalah ....",
+    options: [
+      "Sumber daya yang lebih melimpah",
+      "Ekosistem tropis lebih tua dan berkembang lebih lama",
+      "Iklim hangat memungkinkan spesies berkembang lebih cepat",
+      "Daerah tropis memiliki lebih sedikit pemangsa dibandingkan wilayah lain"
+    ],
+    answer: 0
+  },
+  {
+    id: 24,
+    stimulus: "Perhatikan piramida energi berikut. Tingkat trofik pertama memiliki energi sebesar 100.000 Joule. Jika pola aliran energi mengikuti prinsip ekologi (aturan 10%): Tingkat I = 100.000 J → Tingkat II = 10.000 J → Tingkat III = 1.000 J → Tingkat IV = 100 J.",
+    text: "Pernyataan yang paling tepat tentang tingkat trofik III dan IV adalah ....",
+    hasImage: true,
+    imageEmoji: "🔺",
+    imageLabel: "Gambar: Piramida energi 4 tingkat. Tingkat I (paling bawah/besar) = 100.000 J, Tingkat II = 10.000 J, Tingkat III = 1.000 J, Tingkat IV (puncak) = 100 J.",
+    options: [
+      "Tingkat trofik III memiliki lebih banyak energi daripada tingkat trofik II karena berperan sebagai konsumen sekunder",
+      "Energi pada tingkat trofik III lebih dari 100 Joule, sedangkan tingkat trofik IV kurang dari 1.000 Joule",
+      "Predator puncak memiliki lebih banyak energi karena mendapatkan makanan dari berbagai sumber",
+      "Tingkat trofik IV akan kehabisan energi, sehingga organisme di tingkat ini lebih berisiko mengalami kepunahan"
+    ],
+    answer: 1
+  },
+  {
+    id: 25,
+    text: "Penyakit yang tepat jika diobati menggunakan antibiotik adalah ....",
+    options: ["COVID-19","Demam berdarah","TBC","Cacar"],
+    answer: 2
+  },
+  {
+    id: 26,
+    text: "Penyakit berikut dapat disebarkan oleh kelompok hewan Arthropoda, KECUALI ....",
+    options: ["Malaria","Disentri","Pes","Diare"],
+    answer: 2
+  },
+  {
+    id: 27,
+    text: "Sistem kekebalan tubuh dapat ditingkatkan dengan banyak mengonsumsi makanan yang mengandung tinggi ... dan juga suplemen berupa ....",
+    options: [
+      "Karbohidrat dan zink",
+      "Protein dan kalsium",
+      "Karbohidrat dan vitamin C",
+      "Protein dan vitamin C"
+    ],
+    answer: 3
+  },
+  {
+    id: 28,
+    text: "Berikut merupakan langkah yang tepat untuk mengurangi penyebaran penyakit menular, yaitu dengan ....",
+    options: [
+      "Meningkatkan mobilitas masyarakat",
+      "Memantau dan mendeteksi kasus penyakit secara dini",
+      "Mengurangi edukasi kesehatan kepada masyarakat",
+      "Meningkatkan jumlah kasus resistensi antibiotik"
+    ],
+    answer: 1
+  },
+  {
+    id: 29,
+    stimulus: "Kasus Demam Berdarah Dengue (DBD) sering meningkat saat musim hujan. Penyakit tersebut dapat menyebabkan demam tinggi, nyeri tubuh, dan bahkan komplikasi serius yang mengakibatkan kematian. Pemerintah mengadakan program vaksinasi untuk melindungi masyarakat dari penyakit DBD.\n\nDina adalah salah satu warga yang mendapatkan vaksin Dengue. Setelah menerima vaksin, tubuh Dina menjadi lebih siap untuk melawan virus jika suatu saat terkena gigitan nyamuk Aedes aegypti. Meskipun Dina masih bisa terkena demam berdarah, gejalanya lebih ringan dan Dina tidak mengalami komplikasi serius.",
+    text: "Cara kerja vaksin dengue dalam melindungi tubuh dari demam berdarah adalah ....",
+    options: [
+      "Membantu sistem imun mengenali virus dengue lebih cepat",
+      "Memperkuat daya tahan tubuh agar tidak mudah sakit",
+      "Menghentikan penyebaran nyamuk di lingkungan sekitar",
+      "Mencegah tubuh terkena semua jenis penyakit infeksi"
+    ],
+    answer: 0
+  },
+  {
+    id: 30,
+    stimulus: "Di sebuah desa, warga sering membakar sampah plastik di halaman rumah. Beberapa hari kemudian, banyak warga mengeluh sakit tenggorokan, sesak napas, dan batuk-batuk.",
+    text: "Jika kamu menjadi ilmuwan cilik yang diminta memberi solusi pada masalah tersebut, maka langkah awal yang paling tepat adalah ....",
+    options: [
+      "Mengedukasi warga agar memakai masker saat membakar sampah plastik",
+      "Menyarankan membakar sampah plastik pada malam hari",
+      "Mengedukasi warga tentang cara pengelolaan sampah plastik",
+      "Menutup semua rumah dengan plastik agar asap tidak masuk"
+    ],
+    answer: 2
+  },
+  {
+    id: 31,
+    stimulus: "Perhatikan gambar rangkaian listrik berikut: Dua baterai (2,4 V dan 3,6 V) tersusun seri menghasilkan tegangan total 6 V. Terdapat hambatan internal 1,0 Ω dan hambatan 2,0 Ω yang tersusun seri dengan rangkaian paralel antara lampu 4,0 Ω dan lampu 12,0 Ω.",
+    text: "Kuat arus listrik yang mengalir pada lampu dengan hambatan 4,0 Ω adalah ....",
+    hasImage: true,
+    imageEmoji: "⚡",
+    imageLabel: "Gambar: Rangkaian listrik. V_total = 2,4V + 3,6V = 6V. R_internal = 1Ω (seri). R1 = 2Ω (seri). Kemudian paralel: Lampu A = 4Ω dan Lampu B = 12Ω.",
+    options: ["0,25 A","0,50 A","0,75 A","1,00 A"],
+    answer: 2
+  },
+  {
+    id: 32,
+    text: "Fenomena listrik statis yang dihasilkan oleh balon dan kain wool terjadi karena ....",
+    hasImage: true,
+    imageEmoji: "🎈",
+    imageLabel: "Gambar: (Kiri) Balon digosok dengan kain wool. (Kanan) Balon yang telah digosok menarik/mengangkat potongan kertas kecil di sekitarnya.",
+    options: [
+      "Elektron dari kain wool berpindah dari kain wool ke balon",
+      "Proton dari balon berpindah dari balon ke kain wool",
+      "Elektron dari balon berpindah dari balon ke kain wool",
+      "Proton dari kain wool berpindah dari kain wool ke balon"
+    ],
+    answer: 0
+  },
+  {
+    id: 33,
+    text: "Hans Christian Oersted (1777 – 1851) adalah seorang fisikawan dan kimiawan asal Denmark yang menemukan bahwa listrik dan magnetisme itu berkaitan. Berikut yang merupakan fenomena percobaan dari penemuan Hans Christian Oersted yang terkenal tersebut, yaitu ditunjukkan pada gambar ....",
+    hasImage: true,
+    imageEmoji: "🧭",
+    imageLabel: "Gambar pilihan C: Beberapa jarum kompas yang semuanya menyimpang/berputar ketika kawat berarus listrik ditempatkan di tengah-tengahnya — menunjukkan medan magnet di sekitar kawat berarus.",
+    options: [
+      "A. Tongkat bermuatan listrik (+) mendekati bola bermuatan di serabut fiber — menunjukkan gaya listrik",
+      "B. Tumpukan keping logam (sel volta/baterai) dalam wadah — menunjukkan sumber listrik kimia",
+      "C. Jarum-jarum kompas menyimpang ketika kawat berarus listrik berada di dekatnya",
+      "D. Magnet yang bergerak mendekati/menjauhi kumparan kawat menghasilkan arus induksi"
+    ],
+    answer: 2
+  },
+  {
+    id: 34,
+    text: "Sebuah partikel bergerak melewati plat bermuatan listrik (plat atas bermuatan positif +++, plat bawah bermuatan negatif ---). Berdasarkan gambar, pasangan lintasan yang dilalui berkas partikel dan lambang partikelnya adalah ...",
+    hasImage: true,
+    imageEmoji: "⚛️",
+    imageLabel: "Gambar: Plat atas (+), Plat bawah (-). Lintasan I = membelok ke atas (menuju plat negatif/bawah, artinya bermuatan positif). Lintasan II = lurus (tidak dibelokkan = netral). Lintasan III = membelok ke bawah (menuju plat positif/atas, artinya bermuatan negatif). | Tabel: Elektron (e) muatan -1 | Proton (p) muatan +1 | Neutron (n) muatan 0",
+    options: [
+      "I–e, II-p, III-n",
+      "III-p, II-e, I-n",
+      "II-n, I-e, III-p",
+      "II-n, III-e, I-p"
+    ],
+    answer: 2
+  },
+  {
+    id: 35,
+    text: "Sistem energi terbarukan yang konversi energinya merupakan penerapan dari sifat kelistrikan dan kemagnetan adalah....",
+    hasImage: true,
+    imageEmoji: "🔋",
+    imageLabel: "Gambar: (1) Pembangkit Listrik Tenaga Air (PLTA) — turbin air menghasilkan listrik melalui generator (elektromagnetik). (2) Pembangkit Listrik Tenaga Angin (PLTB) — turbin angin menggerakkan generator (elektromagnetik). (3) Pembangkit Listrik Tenaga Panas Bumi (PLTP) — uap panas menggerakkan turbin dan generator (elektromagnetik). (4) Pembangkit Listrik Tenaga Surya (PLTS) — konversi cahaya menjadi listrik (efek fotovoltaik).",
+    options: ["(1) dan (3)","(2) dan (4)","(1), (2), dan (3)","Semua benar"],
+    answer: 2
+  },
+  {
+    id: 36,
+    text: "Berikut adalah tujuh satelit terbesar dalam tata surya. Satelit yang memiliki atmosfer adalah ....",
+    hasImage: true,
+    imageEmoji: "🌙",
+    imageLabel: "Gambar: Tujuh satelit terbesar dalam tata surya berurutan dari kiri: Moon (Bumi), Io (Jupiter), Europa (Jupiter), Ganymede (Jupiter), Callisto (Jupiter), Titan (Saturnus), Triton (Neptunus).",
+    options: ["Moon","Ganymede","Callisto","Titan"],
+    answer: 3
+  },
+  {
+    id: 37,
+    text: "Empat satelit besar di planet Jupiter yang ditemukan oleh Galileo dan disebut satelit Galilean adalah ...",
+    options: [
+      "Io, Europa, Titan, dan Triton",
+      "Io, Europa, Ganymede, dan Callisto",
+      "Io, Ganymede, Callisto, dan Titan",
+      "Europa, Ganymede, Callisto, dan Titan"
+    ],
+    answer: 1
+  },
+  {
+    id: 38,
+    text: "Planet yang disebut kelompok planet gas adalah ....",
+    options: [
+      "Merkurius, Venus, dan Bumi",
+      "Merkurius, Jupiter dan Saturnus",
+      "Mars, Uranus dan Neptunus",
+      "Jupiter, Uranus dan Neptunus"
+    ],
+    answer: 3
+  },
+  {
+    id: 39,
+    text: "Gambar tersebut merupakan fenomena dari peristiwa ....",
+    hasImage: true,
+    imageEmoji: "🌑",
+    imageLabel: "Gambar: Posisi Matahari (kiri) — Bulan (tengah) — Bumi (kanan) berada dalam satu garis lurus. Bayangan umbra dan penumbra Bulan jatuh ke permukaan Bumi. Terjadi Gerhana Matahari. Posisi sejajar juga menyebabkan pasang tertinggi (spring tide/Pasang Purnama).",
+    options: [
+      "Gerhana Matahari – Pasang Purnama (spring tide)",
+      "Gerhana Bulan – Pasang Purnama (spring tide)",
+      "Gerhana Matahari – Pasang Perbani (neap tide)",
+      "Gerhana Bulan – Pasang Perbani (neap tide)"
+    ],
+    answer: 0
+  },
+  {
+    id: 40,
+    text: "Disebut apakah celah atau ventilasi di permukaan bumi yang mengeluarkan gas dan uap panas, terutama uap air dan gas vulkanik seperti CO2 dan H2S, yang menandakan adanya aktivitas vulkanik dan aliran panas dari reservoir panas bumi ke permukaan?",
+    hasImage: true,
+    imageEmoji: "🌋",
+    imageLabel: "Gambar: Empat fenomena geotermal — Fumarol (celah/ventilasi yang mengeluarkan uap dan gas panas), Geyser (semburan air panas berkala), Mud Pool/Kolam lumpur panas, Hot Spring/Mata air panas.",
+    options: [
+      "Mata air panas (hot springs)",
+      "Fumarol (uap panas)",
+      "Mud Pool (kolam lumpur panas)",
+      "Geyser"
+    ],
+    answer: 1
+  },
+  {
+    id: 41,
+    stimulus: "Sebuah papan kayu panjang diletakkan di atas sebuah batu kecil sebagai tumpuan. Di salah satu ujung papan terdapat batu besar sebagai beban. Pada sisi lainnya, Beni menekan tongkat ke bawah untuk mencoba mengangkat batu dengan dua kondisi. Kondisi pertama jika batu tumpuan berada di tengah-tengah papan dan kondisi kedua jika batu tumpuan lebih dekat ke beban.",
+    text: "Apa kesimpulan paling tepat dari eksperimen Beni berdasarkan prinsip kerja tuas?",
+    options: [
+      "Letak tumpuan tidak memengaruhi gaya yang dibutuhkan untuk mengangkat beban",
+      "Beban menjadi lebih ringan jika didekati oleh tumpuan",
+      "Makin dekat tumpuan ke beban, makin kecil gaya yang dibutuhkan karena lengan kuasa lebih panjang",
+      "Batu lebih mudah terangkat karena papan menjadi lebih elastis saat ditekan dari jauh"
+    ],
+    answer: 2
+  },
+  {
+    id: 42,
+    stimulus: "Di sebuah laboratorium mini, Sinta menjatuhkan dua bola dengan bentuk yang sama. Keduanya dijatuhkan bersamaan tanpa gaya awal dari ketinggian 2 meter di tempat yang tidak ada udara (vakum). Bola A: massa 200 g (metal), Bola B: massa 100 g (plastik).",
+    text: "Manakah pernyataan berikut yang benar tentang pergerakan kedua bola?",
+    options: [
+      "Bola A jatuh lebih cepat karena massanya lebih besar",
+      "Bola B memiliki kecepatan lebih besar karena lebih ringan",
+      "Kedua bola jatuh bersamaan dengan percepatan yang sama",
+      "Bola B lebih lambat karena hambatan udara lebih kecil"
+    ],
+    answer: 2
+  },
+  {
+    id: 43,
+    stimulus: "Seorang siswa menggunakan penggaris sebagai tuas untuk mengangkat kubus kecil. Ia meletakkan kelereng sebagai tumpuan dan mencoba menyeimbangkan penggaris dengan dua kubus yang memiliki massa berbeda. Kubus P (massa 100 g) diletakkan 10 cm dari tumpuan. Kubus Q diletakkan 5 cm di sisi berlawanan.",
+    text: "Agar penggaris seimbang, berapakah massa kubus Q?",
+    options: ["25 gram","50 gram","100 gram","200 gram"],
+    answer: 3
+  },
+  {
+    id: 44,
+    text: "Sebuah bola dilepaskan dari puncak dua perosotan yang licin dengan ketinggian yang sama (2 m). Slide A panjang 5 m (lebih curam), Slide B panjang 6 m (lebih landai). Ketika sampai di dasar, manakah pernyataan yang benar tentang kecepatan bola?",
+    hasImage: true,
+    imageEmoji: "🎢",
+    imageLabel: "Gambar: Slide A — tinggi 2m, panjang 5m (lebih curam). Slide B — tinggi 2m, panjang 6m (lebih landai). Kedua perosotan memiliki ketinggian awal yang sama.",
+    options: [
+      "Bola dari perosotan A lebih cepat karena jalurnya lebih pendek",
+      "Bola dari perosotan B lebih cepat karena jalurnya lebih panjang",
+      "Keduanya memiliki kecepatan yang sama karena ketinggian awalnya sama",
+      "Bola dari perosotan A lebih lambat karena jalurnya lebih curam"
+    ],
+    answer: 2
+  },
+  {
+    id: 45,
+    stimulus: "Lina menarik kereta mainan dengan benang. Ia menariknya dengan gaya konstan selama 3 detik di lantai licin. Selama itu, kereta bergerak semakin cepat.",
+    text: "Apa yang dapat disimpulkan tentang energi dan gaya yang bekerja?",
+    options: [
+      "Gaya hanya bekerja di awal, lalu berhenti",
+      "Kereta dipercepat karena gaya tarik lebih besar dari gaya gesek",
+      "Energi kinetik tetap karena gaya tarik konstan",
+      "Kereta melambat karena energi potensial berubah"
+    ],
+    answer: 1
+  },
+  {
+    id: 46,
+    stimulus: "Di sebuah lapangan sekolah, Ani berdiri diam sambil memegang alat penghasil bunyi yang mengeluarkan nada dengan frekuensi tetap 600 Hz. Tiba-tiba, seorang temannya berlari melewati Ani dengan kecepatan 5 m/s sambil mendengarkan suara tersebut. Kecepatan bunyi di udara adalah 340 m/s.",
+    text: "Frekuensi bunyi yang didengar teman Ani saat berlari mendekati Ani adalah ...",
+    options: [
+      "Lebih kecil dari 600 Hz",
+      "Sama dengan 600 Hz",
+      "Lebih besar dari 600 Hz",
+      "Tidak terdengar sama sekali"
+    ],
+    answer: 2
+  },
+  {
+    id: 47,
+    text: "Grafik berikut menunjukkan hubungan antara amplitudo gelombang cahaya dan intensitas yang terukur (berbentuk kurva kuadrat/parabola). Ketika amplitudo naik dua kali lipat, intensitas naik berapa kali?",
+    hasImage: true,
+    imageEmoji: "📊",
+    imageLabel: "Gambar: Grafik Intensitas (sumbu Y) vs Amplitudo (sumbu X). Kurva berbentuk parabola/eksponensial naik — menunjukkan bahwa Intensitas ∝ Amplitudo².",
+    options: ["2 kali","3 kali","4 kali","8 kali"],
+    answer: 2
+  },
+  {
+    id: 48,
+    text: "Apa kesimpulan yang benar dari data tabel perambatan cahaya dalam beberapa medium?",
+    hasTable: true,
+    tableData: {
+      headers: ["Medium","Indeks Bias","Panjang Gelombang (nm)","Frekuensi (Hz)"],
+      rows: [
+        ["Udara","1,00","600","500"],
+        ["Air","1,33","450","500"],
+        ["Kaca","1,50","400","500"]
+      ]
+    },
+    options: [
+      "Frekuensi cahaya berubah saat masuk ke medium berbeda",
+      "Panjang gelombang berkurang saat indeks bias medium meningkat",
+      "Kecepatan cahaya tetap sama di semua medium",
+      "Cahaya berubah warna saat memasuki medium berbeda"
+    ],
+    answer: 1
+  },
+  {
+    id: 49,
+    text: "Dalam sebuah eksperimen, siswa mengukur intensitas cahaya dari sumber titik pada berbagai jarak dan membuat grafik intensitas (lux) terhadap jarak (m). Bagaimana bentuk grafik yang paling sesuai dengan teori fisika?",
+    options: [
+      "A. Kurva menurun cekung ke bawah (intensitas menurun dengan 1/r², makin jauh makin kecil tapi tidak linear)",
+      "B. Garis horizontal datar (intensitas sama di semua jarak)",
+      "C. Kurva naik cembung (intensitas meningkat semakin jauh)",
+      "D. Garis lurus menurun (intensitas berkurang secara linear)"
+    ],
+    answer: 0
+  },
+  {
+    id: 50,
+    stimulus: "Pada eksperimen gelombang air, Amira mencatat amplitudo gelombang pada berbagai jarak dari sumber getar. Grafik menunjukkan bahwa amplitudo menurun dari 8 cm pada jarak 0 cm menjadi sekitar 2 cm pada jarak 50 cm dari sumber.",
+    text: "Apa yang paling mungkin menjelaskan pola penurunan amplitudo gelombang ini?",
+    options: [
+      "Gelombang kehilangan energi karena gesekan dan dispersi saat merambat",
+      "Gelombang bertambah kuat karena penambahan energi dari medium",
+      "Amplitudo berkurang karena frekuensi gelombang menurun",
+      "Amplitudo menurun akibat panjang gelombang memendek"
+    ],
+    answer: 0
+  },
+  {
+    id: 51,
+    text: "Sepeda listrik menggunakan dua sumber gerak yaitu putaran oleh pedal dan baterai. Manakah dari perubahan energi berikut yang sesuai dengan kondisi pada sepeda listrik?",
+    hasImage: true,
+    imageEmoji: "🚲",
+    imageLabel: "Gambar: Sepeda listrik berwarna hijau dilengkapi dengan baterai (sumber energi listrik) dan pedal (sumber energi kinetik dari manusia).",
+    options: [
+      "Jika hanya mengandalkan putaran oleh pedal, maka terjadi perubahan dari energi listrik menjadi energi kinetik",
+      "Jika hanya mengandalkan baterai, maka terjadi perubahan dari energi listrik menjadi energi potensial",
+      "Jika putaran oleh pedal dan baterai dilakukan bersamaan, maka terjadi perubahan dari energi listrik dan energi kinetik menjadi energi potensial",
+      "Jika putaran oleh pedal dan baterai dilakukan bersamaan, maka terjadi perubahan dari energi listrik dan energi kinetik menjadi energi kinetik"
+    ],
+    answer: 3
+  },
+  {
+    id: 52,
+    text: "Pada panel surya terdapat efisiensi yang dinyatakan dalam persentase (%). Makna dari persentase tersebut adalah ...",
+    hasImage: true,
+    imageEmoji: "☀️",
+    imageLabel: "Gambar: Panel surya (solar panel) di bawah sinar matahari. Panel terdiri dari susunan sel fotovoltaik yang mengubah energi cahaya matahari menjadi energi listrik.",
+    options: [
+      "Rasio sel surya yang digunakan terhadap daya listrik yang dihasilkan",
+      "Rasio energi listrik yang dihasilkan terhadap energi matahari yang diterima",
+      "Rasio energi listrik yang diterima terhadap energi matahari yang dihasilkan",
+      "Rasio energi matahari yang diterima terhadap energi listrik yang dihasilkan"
+    ],
+    answer: 1
+  },
+  {
+    id: 53,
+    text: "Peristiwa pada gambar tersebut adalah ...",
+    hasImage: true,
+    imageEmoji: "🌊",
+    imageLabel: "Gambar: Dua kolom udara berputar berbentuk corong (waterspout/tornado air) yang terbentuk di atas permukaan laut. Langit tampak gelap dan penuh awan badai cumulonimbus di atasnya.",
+    options: [
+      "Waterspout, terbentuk karena adanya awan stratus.",
+      "Waterspout, terbentuk karena adanya awan altostratus",
+      "Waterspout, terbentuk karena adanya awan cumulonimbus",
+      "Waterspout, terbentuk karena adanya awan cirrus"
+    ],
+    answer: 2
+  },
+  {
+    id: 54,
+    text: "Archimedes melakukan percobaan menentukan suatu besaran fisis dari mahkota yang terbuat dari emas. Besaran fisis yang ditentukan oleh Archimedes adalah ...",
+    options: ["Rapat massa","Berat","Gravitasi","Suhu"],
+    answer: 0
+  },
+  {
+    id: 55,
+    stimulus: "Perhatikan rangkaian listrik berikut: Terdapat 4 hambatan masing-masing bernilai R. Susunan: R (seri kiri) — [R paralel R] (paralel tengah) — R (seri kanan).",
+    text: "Jika besar masing-masing hambatan pada rangkaian tersebut adalah sama (R), maka besar hambatan total adalah ...",
+    options: ["1,5 R","2,5 R","3 R","4 R"],
+    answer: 1
+  },
+  {
+    id: 56,
+    text: "Kombinasi perubahan wujud dan kenaikan suhu ditunjukkan pada label ...",
+    hasImage: true,
+    imageEmoji: "🌡️",
+    imageLabel: "Gambar: Grafik Suhu (sumbu Y, -20°C hingga 120°C) vs Waktu (sumbu X) pemanasan es menjadi uap. Label A = suhu naik dari -20°C ke 0°C (es dipanaskan). Label B = suhu datar di 0°C (es mencair = perubahan wujud). Label C = suhu naik dari 0°C ke 100°C (air dipanaskan). Label D = suhu naik terus di atas 100°C (uap dipanaskan).",
+    options: [
+      "Perubahan wujud: A; kenaikan suhu: B",
+      "Perubahan wujud: B; kenaikan suhu: C",
+      "Perubahan wujud: C; kenaikan suhu: D",
+      "Perubahan wujud: A; kenaikan suhu: D"
+    ],
+    answer: 1
+  },
+  {
+    id: 57,
+    text: "Alat ukur yang digunakan untuk mendapatkan besaran fisis perlu dilakukan kalibrasi. Kalibrasi adalah ...",
+    options: [
+      "Proses membuat alat ukur menunjukkan angka nol sebelum dilakukan pengukuran",
+      "Proses verifikasi alat ukur sesuai standar yang ditetapkan",
+      "Proses menambahkan angka untuk menyesuaikan hasil pengukuran",
+      "Proses menghitung besaran yang diukur"
+    ],
+    answer: 1
+  },
+  {
+    id: 58,
+    text: "Asumsikan besar massa masing-masing bahan tersebut adalah sama. Jika pada setiap bahan diberikan panas dengan besar yang sama, maka bahan yang memiliki perubahan suhu terbesar adalah ...",
+    hasTable: true,
+    tableData: {
+      headers: ["Bahan","Kalor Jenis (J/(kg·K))"],
+      rows: [
+        ["Perak","236"],
+        ["Tembaga","386"],
+        ["Kaca","840"],
+        ["Air","4200"]
+      ]
+    },
+    options: ["Perak","Tembaga","Kaca","Air"],
+    answer: 0
+  },
+  {
+    id: 59,
+    text: "Pernyataan yang benar merujuk kepada gambar fluida mengalir dalam suatu pipa (dari penampang besar A1 ke penampang kecil A2) adalah ...",
+    hasImage: true,
+    imageEmoji: "💧",
+    imageLabel: "Gambar: Pipa yang menyempit. Penampang kiri (A1) besar dan penampang kanan (A2) kecil. Arah aliran fluida dari kiri ke kanan. Kecepatan di A2 lebih besar (v2 > v1) karena penampang lebih kecil. Namun debit (Q = A × v) tetap sama.",
+    options: [
+      "Debit aliran fluida pada A1 lebih besar dari A2",
+      "Laju aliran fluida pada A1 lebih besar dari A2",
+      "Volume fluida yang mengalir pada A1 lebih besar dari A2 untuk rentang waktu yang sama",
+      "Debit aliran fluida pada A1 dan A2 sama besar"
+    ],
+    answer: 3
+  },
+  {
+    id: 60,
+    text: "Air pada suhu 37°C jika dikonversi ke skala Kelvin, Fahrenheit, dan Reaumur adalah ....",
+    options: [
+      "Kelvin = 98,6 K, Fahrenheit = 300°F, Reaumur = 29,6",
+      "Kelvin = 310 K, Fahrenheit = 98,6°F, Reaumur = 29,6",
+      "Kelvin = 310 K, Fahrenheit = 29,6°F, Reaumur = 98,6",
+      "Kelvin = 29,60 K, Fahrenheit = 98,6°F, Reaumur = 29,6"
+    ],
+    answer: 1
+  }
+];
+
+let studentName = '';
+let studentClass = '';
+let answers = new Array(60).fill(null);
+let currentQ = 0;
+let timerInterval = null;
+let secondsLeft = 90 * 60;
+let showReview = false;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('btn-start').addEventListener('click', function() {
+  const name = document.getElementById('inp-name').value.trim();
+  const cls = document.getElementById('inp-class').value;
+  if (!name) { alert('Masukkan nama lengkap terlebih dahulu!'); return; }
+  if (!cls) { alert('Pilih kelas terlebih dahulu!'); return; }
+  studentName = name;
+  studentClass = cls;
+  startExam();
+});
+
+function startExam() {
+  show('screen-exam');
+  buildNavButtons();
+  renderQuestion(0);
+  startTimer();
+}
+
+function buildNavButtons() {
+  const container = document.getElementById('nav-btns');
+  container.innerHTML = '';
+  QUESTIONS.forEach(function(q, i) {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn' + (i === 0 ? ' current' : '');
+    btn.textContent = i + 1;
+    btn.id = 'nav-' + i;
+    btn.addEventListener('click', function() { renderQuestion(i); });
+    container.appendChild(btn);
+  });
+}
+
+function updateNav() {
+  QUESTIONS.forEach(function(q, i) {
+    const btn = document.getElementById('nav-' + i);
+    if (!btn) return;
+    let cls = 'nav-btn';
+    if (answers[i] !== null) cls += ' answered';
+    if (i === currentQ) cls += ' current';
+    btn.className = cls;
+  });
+  const answered = answers.filter(function(a) { return a !== null; }).length;
+  const pct = Math.round((answered / 60) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-num').textContent = answered + ' / 60 terjawab';
+}
+
+function renderQuestion(idx) {
+  currentQ = idx;
+  const q = QUESTIONS[idx];
+  let html = '';
+  html += '<div class="q-header"><span class="q-badge">Soal ' + (idx + 1) + ' / 60</span></div>';
+
+  if (q.stimulus) {
+    html += '<div class="q-stimulus">' + q.stimulus.replace(/\n/g,'<br>') + '</div>';
+  }
+  if (q.hasTable && q.tableData) {
+    html += '<div class="table-container"><table><thead><tr>';
+    q.tableData.headers.forEach(function(h) { html += '<th>' + h + '</th>'; });
+    html += '</tr></thead><tbody>';
+    q.tableData.rows.forEach(function(row) {
+      html += '<tr>';
+      row.forEach(function(cell) { html += '<td>' + cell + '</td>'; });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  if (q.hasImage) {
+    html += '<div class="img-container">';
+    html += '<div class="img-emoji">' + q.imageEmoji + '</div>';
+    html += '<div class="img-caption">📌 ' + q.imageLabel + '</div>';
+    if (q.note) {
+      html += '<div style="font-size:12px;color:#64748b;margin-top:6px;font-style:italic;">' + q.note + '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '<p class="q-text">' + q.text + '</p>';
+  html += '<ul class="options-list">';
+  const letters = ['A','B','C','D'];
+  q.options.forEach(function(opt, oi) {
+    const sel = answers[idx] === oi ? ' selected' : '';
+    html += '<li class="option-item' + sel + '" data-oi="' + oi + '">';
+    html += '<span class="option-letter">' + letters[oi] + '</span>';
+    html += '<span class="option-text">' + opt + '</span>';
+    html += '</li>';
+  });
+  html += '</ul>';
+
+  html += '<div class="q-nav-btns">';
+  if (idx > 0) {
+    html += '<button class="btn-nav" id="btn-prev">◀ Sebelumnya</button>';
+  } else {
+    html += '<span></span>';
+  }
+  if (idx < 59) {
+    html += '<button class="btn-nav" id="btn-next">Selanjutnya ▶</button>';
+  } else {
+    html += '<button class="btn-nav-finish" id="btn-next">Selesai ✓</button>';
+  }
+  html += '</div>';
+
+  document.getElementById('question-panel').innerHTML = html;
+
+  document.querySelectorAll('.option-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      const oi = parseInt(item.dataset.oi);
+      answers[currentQ] = oi;
+      document.querySelectorAll('.option-item').forEach(function(i) { i.classList.remove('selected'); });
+      item.classList.add('selected');
+      updateNav();
+    });
+  });
+
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  if (prevBtn) prevBtn.addEventListener('click', function() { renderQuestion(currentQ - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function() {
+    if (currentQ < 59) renderQuestion(currentQ + 1);
+    else openSubmitModal();
+  });
+
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function startTimer() {
+  timerInterval = setInterval(function() {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    const disp = document.getElementById('timer-display');
+    if (disp) {
+      disp.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+      if (secondsLeft <= 300) disp.classList.add('warning');
+    }
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function openSubmitModal() {
+  const unanswered = answers.filter(function(a) { return a === null; }).length;
+  const msg = unanswered > 0
+    ? 'Masih ada ' + unanswered + ' soal yang belum dijawab. Apakah kamu yakin ingin mengumpulkan jawaban?'
+    : 'Semua soal sudah dijawab. Apakah kamu yakin ingin mengumpulkan jawaban?';
+  document.getElementById('modal-msg').textContent = msg;
+  document.getElementById('modal-submit').classList.add('show');
+}
+
+document.getElementById('modal-cancel').addEventListener('click', function() {
+  document.getElementById('modal-submit').classList.remove('show');
+});
+document.getElementById('modal-confirm').addEventListener('click', function() {
+  document.getElementById('modal-submit').classList.remove('show');
+  submitExam(false);
+});
+document.getElementById('btn-submit-exam').addEventListener('click', openSubmitModal);
+
+function submitExam(timeout) {
+  clearInterval(timerInterval);
+  let correct = 0, wrong = 0, empty = 0;
+  QUESTIONS.forEach(function(q, i) {
+    if (answers[i] === null) empty++;
+    else if (answers[i] === q.answer) correct++;
+    else wrong++;
+  });
+  const score = Math.round((correct / 60) * 100);
+  show('screen-result');
+  renderResult(correct, wrong, empty, score, timeout);
+}
+
+function renderResult(correct, wrong, empty, score, timeout) {
+  let circleClass, fbClass, emoji, title, feedback;
+  if (score >= 85) {
+    circleClass = 'score-excellent'; fbClass = 'fb-excellent';
+    emoji = '🏆'; title = 'Luar Biasa! Excellent!';
+    feedback = 'Selamat, ' + studentName + '! Kamu mendapatkan nilai yang sangat tinggi (' + score + '/100). Prestasi ini menunjukkan pemahaman IPA yang sangat mendalam. Kamu sangat berpeluang besar untuk melaju ke tingkat selanjutnya. Pertahankan semangat belajarmu dan terus tingkatkan kemampuan!';
+  } else if (score >= 70) {
+    circleClass = 'score-good'; fbClass = 'fb-good';
+    emoji = '⭐'; title = 'Bagus! Nilai Tinggi!';
+    feedback = 'Selamat, ' + studentName + '! Kamu mendapatkan nilai yang bagus (' + score + '/100). Pemahaman IPA-mu sudah baik. Pelajari lagi materi yang masih belum dikuasai, khususnya soal-soal yang masih salah, agar bisa meraih nilai lebih tinggi di kesempatan berikutnya!';
+  } else if (score >= 55) {
+    circleClass = 'score-average'; fbClass = 'fb-average';
+    emoji = '📚'; title = 'Cukup Baik, Terus Belajar!';
+    feedback = studentName + ', nilaimu cukup (' + score + '/100). Ada beberapa materi IPA yang perlu dipelajari lebih dalam. Fokus pada topik-topik yang masih lemah. Dengan latihan rutin dan tekun, kamu pasti bisa meraih nilai yang lebih baik!';
+  } else {
+    circleClass = 'score-below'; fbClass = 'fb-below';
+    emoji = '💪'; title = 'Jangan Menyerah, Terus Semangat!';
+    feedback = studentName + ', nilaimu ' + score + '/100. Masih banyak materi IPA yang perlu dikuasai. Jangan menyerah! Pelajari kembali materi dasar IPA, mulai dari biologi, fisika, hingga ilmu bumi. Minta bantuan guru atau teman untuk memahami konsep-konsep yang sulit. Semangat!';
+  }
+
+  const timeUsed = 90 * 60 - secondsLeft;
+  const mUsed = Math.floor(timeUsed / 60);
+  const sUsed = timeUsed % 60;
+
+  let html = '';
+  html += '<div class="result-header">';
+  html += '<div class="score-circle ' + circleClass + '">' + score + '<span>/ 100</span></div>';
+  html += '<h2>' + emoji + ' ' + title + '</h2>';
+  html += '<div class="student-name">👤 ' + studentName + ' — Kelas ' + studentClass + '</div>';
+  if (timeout) html += '<div class="timeout-note">⏰ Waktu habis — ujian dikumpulkan otomatis</div>';
+  html += '</div>';
+
+  html += '<div class="result-stats">';
+  html += '<div class="stat-item stat-correct"><div class="stat-num">' + correct + '</div><div class="stat-label">✅ Benar</div></div>';
+  html += '<div class="stat-item stat-wrong"><div class="stat-num">' + wrong + '</div><div class="stat-label">❌ Salah</div></div>';
+  html += '<div class="stat-item stat-empty"><div class="stat-num">' + empty + '</div><div class="stat-label">⬜ Kosong</div></div>';
+  html += '</div>';
+
+  html += '<div class="time-used">⏱ Waktu digunakan: ' + mUsed + ' menit ' + sUsed + ' detik</div>';
+  html += '<div class="feedback-box ' + fbClass + '">' + feedback + '</div>';
+  html += '<button class="review-toggle-btn" id="toggle-review">📋 Lihat Pembahasan Jawaban</button>';
+  html += '<div id="review-section" style="display:none"><div class="review-list">';
+
+  const letters = ['A','B','C','D'];
+  QUESTIONS.forEach(function(q, i) {
+    const userAns = answers[i];
+    const correctAns = q.answer;
+    let cls, status, userLabel;
+    if (userAns === null) {
+      cls = 'empty'; status = '⬜ Tidak dijawab'; userLabel = '<em>Tidak dijawab</em>';
+    } else {
+      userLabel = letters[userAns] + '. ' + q.options[userAns];
+      if (userAns === correctAns) { cls = 'correct'; status = '✅ Benar'; }
+      else { cls = 'wrong'; status = '❌ Salah'; }
+    }
+    const correctLabel = letters[correctAns] + '. ' + q.options[correctAns];
+    html += '<div class="review-item ' + cls + '">';
+    html += '<div class="r-q">Soal ' + (i+1) + ': ' + q.text.substring(0,90) + (q.text.length > 90 ? '...' : '') + '</div>';
+    html += '<div class="r-ans">Jawaban kamu: <span class="' + (cls === 'correct' ? 'r-correct-text' : 'r-wrong-text') + '">' + userLabel + '</span></div>';
+    if (cls !== 'correct') {
+      html += '<div class="r-ans">Jawaban benar: <span class="r-correct-text">' + correctLabel + '</span></div>';
+    }
+    html += '<div class="r-status">' + status + '</div>';
+    html += '</div>';
+  });
+
+  html += '</div></div>';
+
+  document.getElementById('result-content').innerHTML = html;
+
+  document.getElementById('toggle-review').addEventListener('click', function() {
+    showReview = !showReview;
+    document.getElementById('review-section').style.display = showReview ? 'block' : 'none';
+    this.textContent = showReview ? '🔼 Sembunyikan Pembahasan' : '📋 Lihat Pembahasan Jawaban';
+  });
+}
+</script>
+</body>
+</html>
